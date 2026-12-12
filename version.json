@@ -1,0 +1,5 @@
+{
+  "version": "__VERSION__",
+  "build": "__BUILD__",
+  "date": "__DATE__"
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Billard</title>
+    <meta name="description" content="8-Ball-Billard für zwei Spieler oder zum Training – installierbar und offline spielbar." />
+    <meta name="theme-color" content="#16110d" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Billard" />
+    <link rel="stylesheet" href="css/style.css?v=__BUILD__" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="hud">
+        <div class="player" id="p0">
+          <div class="name"></div>
+          <div class="info"></div>
+          <div class="balls"></div>
+        </div>
+        <div id="center">
+          <div id="status"></div>
+          <div id="message"></div>
+        </div>
+        <div class="player" id="p1">
+          <div class="name"></div>
+          <div class="info"></div>
+          <div class="balls"></div>
+        </div>
+        <nav>
+          <button id="btn-menu" class="icon" aria-label="Menü" title="Menü">☰</button>
+          <button id="btn-help" class="icon" aria-label="Hilfe, Version und Regeln" title="Hilfe">?</button>
+        </nav>
+      </header>
+
+      <main id="stage">
+        <canvas id="table" aria-label="Billardtisch"></canvas>
+        <div id="toast" role="status" aria-live="polite"></div>
+      </main>
+
+      <aside id="controls">
+        <div class="spin-wrap">
+          <div id="spin" title="Effet: oben = Nachläufer, unten = Rückläufer (Doppelklick = Mitte)">
+            <span class="cross"></span>
+            <span class="dot"></span>
+          </div>
+          <div id="spin-label" class="small"></div>
+        </div>
+        <div class="fine">
+          <button id="rot-left" aria-label="Fein nach links drehen" title="Fein drehen (gedrückt halten)">↺</button>
+          <button id="rot-right" aria-label="Fein nach rechts drehen" title="Fein drehen (gedrückt halten)">↻</button>
+        </div>
+        <div id="power" title="Drücken und ziehen, loslassen zum Stoßen">
+          <div class="fill"></div>
+          <div class="last"></div>
+          <span class="label">Ziehen</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Menu: new game, results, settings -->
+    <dialog id="dlg-menu">
+      <div class="dlg-head">
+        <div class="tabs" role="tablist">
+          <button data-tab="game">Neues Spiel</button>
+          <button data-tab="results">Ergebnisse</button>
+          <button data-tab="settings">Einstellungen</button>
+        </div>
+        <button class="icon close" data-close aria-label="Schließen">✕</button>
+      </div>
+
+      <section data-tab="game">
+        <form id="form-new">
+          <fieldset class="choices">
+            <label><input type="radio" name="mode" value="eight" /> <span><b>8-Ball</b><br /><small>2 Spieler an einem Gerät</small></span></label>
+            <label><input type="radio" name="mode" value="training" /> <span><b>Training</b><br /><small>Allein den Tisch abräumen</small></span></label>
+          </fieldset>
+          <label class="field">Spieler 1 <input name="name1" maxlength="20" autocomplete="off" /></label>
+          <label class="field name2">Spieler 2 <input name="name2" maxlength="20" autocomplete="off" /></label>
+          <div class="actions">
+            <button type="button" data-close>Weiterspielen</button>
+            <button type="submit" class="primary">Spiel starten</button>
+          </div>
+        </form>
+      </section>
+
+      <section data-tab="results" hidden>
+        <div id="stats"></div>
+        <ul id="history"></ul>
+        <div class="actions">
+          <button type="button" id="btn-clear" class="danger">Ergebnisse löschen</button>
+        </div>
+      </section>
+
+      <section data-tab="settings" hidden>
+        <form id="form-settings">
+          <fieldset>
+            <legend>Hilfslinie</legend>
+            <label><input type="radio" name="guide" value="full" /> Voll – kompletter Weg der Weißen und der getroffenen Kugel (mit aktueller Kraft)</label>
+            <label><input type="radio" name="guide" value="short" /> Kurz – Richtung bis zur ersten Kugel</label>
+            <label><input type="radio" name="guide" value="off" /> Aus</label>
+          </fieldset>
+          <fieldset>
+            <legend>Spiel</legend>
+            <label><input type="checkbox" name="callEight" /> Tasche für die 8 muss angesagt werden</label>
+            <label><input type="checkbox" name="sound" /> Ton</label>
+            <label class="field">Tuchfarbe
+              <select name="cloth">
+                <option value="green">Grün</option>
+                <option value="blue">Blau</option>
+                <option value="red">Rot</option>
+              </select>
+            </label>
+          </fieldset>
+        </form>
+      </section>
+    </dialog>
+
+    <!-- Help: version, repository, rules -->
+    <dialog id="dlg-help">
+      <div class="dlg-head">
+        <h2>Billard</h2>
+        <button class="icon close" data-close aria-label="Schließen">✕</button>
+      </div>
+      <div class="version-box">
+        <div><strong id="app-version"></strong> <span id="app-build" class="muted small"></span></div>
+        <div class="row">
+          <span id="update-status" class="small"></span>
+          <button id="btn-update" type="button" class="small-btn">Nach Updates suchen</button>
+        </div>
+        <div class="small">Quellcode: <a id="repo-link" href="https://github.com/MartinThoma/billard-game" target="_blank" rel="noopener">github.com/MartinThoma/billard-game</a></div>
+      </div>
+
+      <h3>Spielregeln (8-Ball)</h3>
+      <p>Ein Spieler spielt die <b>Vollen</b> (1–7), der andere die <b>Halben</b> (9–15). Wer zuerst alle eigenen Kugeln und danach die schwarze <b>8</b> regelgerecht versenkt, gewinnt.</p>
+      <ul>
+        <li><b>Anstoß:</b> Die Weiße liegt hinter der Kopflinie (erstes Viertel des Tisches) und darf dort verschoben werden. Fällt beim Anstoß eine Kugel, bleibt man am Tisch. Fällt die 8, wird sie wieder aufgesetzt.</li>
+        <li><b>Offener Tisch:</b> Nach dem Anstoß ist der Tisch offen. Die erste danach ohne Foul versenkte Kugel legt fest, wer Volle und wer Halbe spielt.</li>
+        <li><b>Am Tisch bleiben:</b> Wer eine eigene Kugel ohne Foul versenkt, spielt weiter. Sonst ist der Gegner dran.</li>
+        <li><b>Fouls</b> – der Gegner bekommt <i>Ball in der Hand</i> und darf die Weiße frei platzieren:
+          <ul>
+            <li>die Weiße fällt in eine Tasche (nach einem Foul beim Anstoß nur hinter die Kopflinie),</li>
+            <li>keine Kugel wird getroffen,</li>
+            <li>zuerst wird eine gegnerische Kugel getroffen (bei offenem Tisch: die 8),</li>
+            <li>nach dem Kontakt fällt keine Kugel und keine Kugel berührt eine Bande.</li>
+          </ul>
+        </li>
+        <li><b>Die 8:</b> Erst wenn alle eigenen Kugeln versenkt sind, ist die 8 dran. Vor dem Stoß wird die Tasche angesagt (in den Einstellungen abschaltbar). Wer die 8 zu früh, in eine andere Tasche oder mit einem Foul versenkt, verliert.</li>
+      </ul>
+      <p class="muted small">Vereinfachungen gegenüber dem Turnierreglement: Nur die 8 wird angesagt, beim Anstoß gibt es keine Vier-Banden-Regel.</p>
+
+      <h3>Training</h3>
+      <p>Allein alle 15 Kugeln in möglichst wenigen Stößen versenken. Es gibt keine Fouls; fällt die Weiße, darf sie neu platziert werden.</p>
+
+      <h3>Bedienung</h3>
+      <ul>
+        <li><b>Zielen:</b> Auf den Tisch tippen oder ziehen – der Queue zeigt von der Weißen in diese Richtung. Fein drehen mit ↺ ↻ (gedrückt halten), Mausrad oder Pfeiltasten ← →.</li>
+        <li><b>Stoßen:</b> Den Kraftbalken drücken und nach unten ziehen (Hochformat: nach rechts), loslassen stößt. Zurück zum Anfang ziehen bricht ab. Tastatur: ↑ ↓ für die Kraft, Leertaste zum Stoßen.</li>
+        <li><b>Effet:</b> Auf der kleinen Kugel weiter oben treffen gibt Nachläufer, weiter unten Rückläufer. Doppelklick setzt auf Mitte.</li>
+        <li><b>Ball in der Hand:</b> Die Weiße mit dem Finger oder der Maus verschieben.</li>
+        <li><b>Hilfslinie:</b> Die durchgezogene weiße Linie zeigt den Weg der Weißen bis zur ersten Kugel, der Kreis die Position beim Kontakt. Gelb: Weg der getroffenen Kugel. Gestrichelt: Weg der Weißen danach. Bei „Voll“ wird der Stoß mit der aktuellen Kraft und dem Effet vorausberechnet.</li>
+      </ul>
+      <p class="muted small">Ergebnisse und das laufende Spiel werden nur lokal auf diesem Gerät gespeichert. Das Spiel funktioniert komplett offline und aktualisiert sich automatisch, sobald eine neue Version verfügbar ist.</p>
+    </dialog>
+
+    <!-- Game over -->
+    <dialog id="dlg-over">
+      <h2 id="over-title"></h2>
+      <p id="over-reason"></p>
+      <p id="over-stats" class="muted small"></p>
+      <div class="actions">
+        <button type="button" id="btn-over-menu">Ergebnisse</button>
+        <button type="button" id="btn-rematch" class="primary">Revanche</button>
+      </div>
+    </dialog>
+
+    <script src="js/version.js?v=__BUILD__"></script>
+    <script src="js/physics.js?v=__BUILD__"></script>
+    <script src="js/rules.js?v=__BUILD__"></script>
+    <script src="js/render.js?v=__BUILD__"></script>
+    <script src="js/audio.js?v=__BUILD__"></script>
+    <script src="js/storage.js?v=__BUILD__"></script>
+    <script src="js/update.js?v=__BUILD__"></script>
+    <script src="js/main.js?v=__BUILD__"></script>
+  </body>
+</html>
