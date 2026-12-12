@@ -1,6 +1,7 @@
 /*
  * Canvas rendering of table, balls, cue and aiming guide.
- * In portrait orientation the table is rotated by 90 degrees.
+ * In portrait orientation the table is rotated by 90 degrees counter-clockwise,
+ * so the break is played from the bottom of the screen upwards.
  */
 (function (global) {
   'use strict';
@@ -65,20 +66,20 @@
     setTableTransform(ctx) {
       const { rot, s, ox, oy, dpr } = this.view;
       if (!rot) ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
-      else ctx.setTransform(0, dpr * s, -dpr * s, 0, dpr * (ox + H * s), dpr * oy);
+      else ctx.setTransform(0, -dpr * s, dpr * s, 0, dpr * ox, dpr * (oy + W * s));
     }
 
     /** CSS pixel position (relative to the canvas) -> table coordinates. */
     toTable(X, Y) {
       const { rot, s, ox, oy } = this.view;
       if (!rot) return [(X - ox) / s, (Y - oy) / s];
-      return [(Y - oy) / s, H - (X - ox) / s];
+      return [W - (Y - oy) / s, (X - ox) / s];
     }
 
     toScreen(x, y) {
       const { rot, s, ox, oy } = this.view;
       if (!rot) return [ox + x * s, oy + y * s];
-      return [ox + (H - y) * s, oy + x * s];
+      return [ox + y * s, oy + (W - x) * s];
     }
 
     /** Converts a screen direction into a table direction (for keyboard/fine aiming). */
@@ -209,7 +210,7 @@
       if (state.callPockets) this.drawPocketCalls(ctx, state.calledPocket, state.time || 0);
 
       // light direction is fixed on screen (top left)
-      const light = this.view.rot ? [-0.38, 0.38] : [-0.38, -0.38];
+      const light = this.view.rot ? [0.38, -0.38] : [-0.38, -0.38];
 
       for (const b of state.balls) if (b.on) this.drawShadow(ctx, b, light);
       if (state.prediction && cue && cue.on) this.drawPrediction(ctx, state.prediction, state.guide);
