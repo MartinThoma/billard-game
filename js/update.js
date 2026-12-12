@@ -9,7 +9,7 @@
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
   const info = global.APP_INFO || {};
   const BUILD = info.build;
   const IS_DEV = !BUILD || BUILD === '__' + 'BUILD__';

@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Billard – 8-Ball",
-  "short_name": "Billard",
-  "description": "8-Ball-Billard für zwei Spieler oder zum Training – offline spielbar.",
-  "lang": "de",
+  "name": "Billiards – 8-Ball",
+  "short_name": "Billiards",
+  "description": "8-ball pool for two players or solo training – works offline.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

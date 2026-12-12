@@ -4,7 +4,7 @@
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
   const P = B.physics;
   const { W, H, R, D } = P;
   const RAIL = 10; // visible wooden rail

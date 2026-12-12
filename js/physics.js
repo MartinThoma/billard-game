@@ -1,11 +1,11 @@
 /*
- * Billard physics: table geometry, ball dynamics and shot prediction.
+ * Billiards physics: table geometry, ball dynamics and shot prediction.
  * Units: centimetres and seconds. The simulation is deterministic, which is
  * what makes the aiming guide (a dry run of the very same physics) exact.
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
 
   // ---- Table (9 ft pool table, playing surface between cushion noses) ----
   const W = 254;

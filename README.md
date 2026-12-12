@@ -1,79 +1,78 @@
-# Billard
+# Billiards
 
-8-Ball-Billard als Progressive Web App: installierbar, komplett offline spielbar,
-aktualisiert sich selbst. Keine Abhängigkeiten, kein Framework, kein Build-Tool
-außer einem kleinen Shell-Skript.
+8-ball pool as a progressive web app: installable, playable completely offline,
+and it updates itself. No dependencies, no framework, no build tool apart from
+a small shell script.
 
-**Spielen:** https://martin-thoma.com/billard-game/
+**Play:** https://martin-thoma.com/billard-game/
 
-## Funktionen
+## Features
 
-- 8-Ball für zwei Spieler an einem Gerät und ein Trainingsmodus für eine Person
-- Hilfslinie: Weg der Weißen bis zur ersten Kugel, Richtung der getroffenen
-  Kugel und Weg der Weißen danach. Im Modus „Voll“ wird der Stoß mit der
-  aktuellen Kraft und dem Effet exakt vorausberechnet (dieselbe deterministische
-  Physik wie beim echten Stoß).
-- Physik mit Gleiten und Rollen (Nachläufer, Rückläufer, Stoppball), Banden mit
-  Taschenbacken
-- Ergebnisse, Statistik je Spieler und das laufende Spiel werden lokal
-  gespeichert (`localStorage`)
-- „?“-Dialog mit Version, Build, Link zum Repository und den Spielregeln
-- Hoch- und Querformat, Maus, Touch und Tastatur
+- 8-ball for two players on one device, and a training mode for a single player
+- Aiming guide: the path of the cue ball up to the first ball, the direction of
+  the object ball and the path of the cue ball afterwards. In "Full" mode the
+  shot is calculated in advance, exactly, with the current power and spin (it
+  runs the same deterministic physics as the real shot).
+- Physics with sliding and rolling (follow, draw, stun shots), cushions with
+  pocket jaws
+- Results, per-player statistics and the current game are stored locally
+  (`localStorage`)
+- "?" dialog with version, build, a link to the repository and the rules
+- Portrait and landscape, mouse, touch and keyboard
 
-## Entwicklung
+## Development
 
 ```bash
-make run     # bauen und ausliefern; zeigt die URL mit der IP im lokalen Netz (z. B. fürs Handy)
-make dev     # Quellen direkt ausliefern (ohne Service Worker, Änderungen sofort sichtbar)
-make test    # Tests für Physik und Regeln (Node.js), alternativ tests/index.html im Browser
-make build   # nur bauen, nach _site/
+make run     # build and serve; prints the URL with the LAN IP (e.g. for your phone)
+make dev     # serve the sources directly (no service worker, edits show up on reload)
+make test    # physics and rules tests (Node.js), or open tests/index.html in a browser
+make build   # build only, into _site/
 ```
 
-Der Port lässt sich ändern: `make run PORT=9000`. Über die Netzwerk-IP läuft das
-Spiel, aber Offline-Modus und Installation nicht, denn Browser erlauben Service
-Worker nur über https oder `localhost`.
+The port can be changed with `make run PORT=9000`. Via the network IP the game
+works, but offline mode and installing the app do not: browsers only allow
+service workers over https or on `localhost`.
 
-Die PNG-Icons werden mit `./scripts/make-icons.sh` (Headless Chrome) aus
-`icons/icon.svg` erzeugt.
+The PNG icons are generated from `icons/icon.svg` with `make icons` (headless
+Chrome).
 
 ## Deployment
 
-Jeder Push auf `main` testet, baut und veröffentlicht die Seite über GitHub
-Actions (`.github/workflows/deploy.yml`). Einmalig in den Repository-Einstellungen
-unter *Settings → Pages → Build and deployment → Source* „GitHub Actions“ wählen.
-Das Repository muss `billard-game` heißen, damit die Seite unter
-`martin-thoma.com/billard-game/` erscheint. Alle Pfade sind relativ, die App
-funktioniert also unter jedem Pfad.
+Every push to `main` is tested, built and published via GitHub Actions
+(`.github/workflows/deploy.yml`). Once, in the repository settings under
+*Settings → Pages → Build and deployment → Source*, choose "GitHub Actions".
+The repository has to be called `billard-game` for the site to appear at
+`martin-thoma.com/billard-game/`. All paths are relative, so the app works
+under any path.
 
-Die Versionsnummer steht in `VERSION`. Jeder Build bekommt zusätzlich die
-Commit-ID als Build-ID; sie wird in `index.html`, `version.json` und
-`js/version.js` eingesetzt.
+The version number is in `VERSION`. Each build also gets the commit id as its
+build id; it is written into `index.html`, `version.json` and `js/version.js`.
 
-### Automatische Updates trotz CDN-Cache
+### Automatic updates despite CDN caching
 
-1. Die App fragt beim Start, beim Zurückkehren in den Tab und alle 30 Minuten
-   `version.json?t=<Zeitstempel>` ab. Durch den eindeutigen Query-String kommt die
-   Antwort nie aus dem Cloudflare-Cache.
-2. Der Service Worker wird als `sw.js?v=<build>` registriert. Eine neue Build-ID
-   ergibt eine neue Skript-URL, also installiert der Browser einen neuen Worker,
-   und auch dafür gibt es keine veraltete CDN-Kopie.
-3. Der neue Worker lädt alle Dateien mit `?v=<build>` in einen eigenen Cache,
-   übernimmt sofort die Kontrolle und löscht die alten Caches.
-4. Die Seite speichert den Spielstand und lädt neu (nie mitten in einem Stoß).
+1. On start, when the tab becomes visible again and every 30 minutes the app
+   requests `version.json?t=<timestamp>`. Because of the unique query string the
+   response never comes from the Cloudflare cache.
+2. The service worker is registered as `sw.js?v=<build>`. A new build id means a
+   new script URL, so the browser installs a new worker, and there is no stale
+   CDN copy of that either.
+3. The new worker downloads all files with `?v=<build>` into its own cache,
+   takes control immediately and deletes the old caches.
+4. The page saves the game and reloads (never in the middle of a shot).
 
-Voraussetzung ist, dass Cloudflare den Query-String als Teil des Cache-Keys
-behandelt. Das ist die Standardeinstellung („Caching Level: Standard“). Mit
-„Ignore Query String“ funktioniert der Mechanismus nicht.
+This requires Cloudflare to treat the query string as part of the cache key.
+That is the default ("Caching Level: Standard"). With "Ignore Query String" the
+mechanism does not work.
 
-## Aufbau
+## Structure
 
-| Datei | Inhalt |
+| File | Contents |
 | --- | --- |
-| `js/physics.js` | Tischgeometrie, Kugelphysik, Vorhersage |
-| `js/rules.js` | 8-Ball-Regeln und Trainingsmodus |
-| `js/render.js` | Canvas-Darstellung |
-| `js/main.js` | Eingabe, Spielschleife, Anzeige, Dialoge |
-| `js/audio.js` | Soundeffekte (Web Audio, synthetisch) |
-| `js/storage.js` | Speicherung von Einstellungen, Spielstand, Ergebnissen |
-| `js/update.js` | Service-Worker-Registrierung und Update-Prüfung |
-| `sw.js` | Offline-Cache |
+| `js/physics.js` | Table geometry, ball physics, shot prediction |
+| `js/rules.js` | 8-ball rules and training mode |
+| `js/render.js` | Canvas rendering |
+| `js/main.js` | Input, game loop, HUD, dialogs |
+| `js/audio.js` | Sound effects (Web Audio, synthesised) |
+| `js/storage.js` | Storage of settings, current game and results |
+| `js/update.js` | Service worker registration and update checks |
+| `sw.js` | Offline cache |

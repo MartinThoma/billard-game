@@ -3,7 +3,7 @@
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
   const PREFIX = 'billard.v1.';
 
   const DEFAULT_SETTINGS = {
@@ -11,7 +11,7 @@
     callEight: true,
     sound: true,
     cloth: 'green',
-    names: ['Spieler 1', 'Spieler 2'],
+    names: ['Player 1', 'Player 2'],
     mode: 'eight',
   };
 

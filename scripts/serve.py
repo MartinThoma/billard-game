@@ -30,18 +30,18 @@ def main():
     server = http.server.ThreadingHTTPServer(("0.0.0.0", port), handler)
 
     print(f"Serving {directory}/ on port {port}\n")
-    print(f"  Lokal:     http://localhost:{port}/")
+    print(f"  Local:    http://localhost:{port}/")
     for ip in lan_ips():
-        print(f"  Netzwerk:  http://{ip}:{port}/")
+        print(f"  Network:  http://{ip}:{port}/")
     print(
-        "\nHinweis: Offline-Modus und Installation (Service Worker) funktionieren nur\n"
-        "über https oder localhost, nicht über die Netzwerk-IP. Das Spiel selbst läuft.\n"
-        "Beenden mit Strg+C.\n"
+        "\nNote: offline mode and installing the app (service worker) only work over\n"
+        "https or localhost, not via the network IP. The game itself works.\n"
+        "Press Ctrl+C to stop.\n"
     )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nBeendet.")
+        print("\nStopped.")
 
 
 if __name__ == "__main__":

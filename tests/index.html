@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="de">
-  <head><meta charset="utf-8" /><title>Billard – Tests</title></head>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Billiards – Tests</title></head>
   <body>
     <pre id="out"></pre>
     <script src="../js/physics.js"></script>
@@ -8,7 +8,7 @@
     <script src="tests.js"></script>
     <script>
       const out = document.getElementById('out');
-      const failed = Billard.tests.runAll((line) => (out.textContent += line + '\n'));
+      const failed = Billiards.tests.runAll((line) => (out.textContent += line + '\n'));
       document.title = failed ? 'FAILED' : 'PASSED';
     </script>
   </body>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <title>Billard</title>
-    <meta name="description" content="8-Ball-Billard für zwei Spieler oder zum Training – installierbar und offline spielbar." />
+    <title>Billiards</title>
+    <meta name="description" content="8-ball pool for two players or solo training – installable and playable offline." />
     <meta name="theme-color" content="#16110d" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -12,7 +12,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Billard" />
+    <meta name="apple-mobile-web-app-title" content="Billiards" />
     <link rel="stylesheet" href="css/style.css?v=__BUILD__" />
   </head>
   <body>
@@ -33,32 +33,32 @@
           <div class="balls"></div>
         </div>
         <nav>
-          <button id="btn-menu" class="icon" aria-label="Menü" title="Menü">☰</button>
-          <button id="btn-help" class="icon" aria-label="Hilfe, Version und Regeln" title="Hilfe">?</button>
+          <button id="btn-menu" class="icon" aria-label="Menu" title="Menu">☰</button>
+          <button id="btn-help" class="icon" aria-label="Help, version and rules" title="Help">?</button>
         </nav>
       </header>
 
       <main id="stage">
-        <canvas id="table" aria-label="Billardtisch"></canvas>
+        <canvas id="table" aria-label="Pool table"></canvas>
         <div id="toast" role="status" aria-live="polite"></div>
       </main>
 
       <aside id="controls">
         <div class="spin-wrap">
-          <div id="spin" title="Effet: oben = Nachläufer, unten = Rückläufer (Doppelklick = Mitte)">
+          <div id="spin" title="Spin: top = follow, bottom = draw (double-click = centre)">
             <span class="cross"></span>
             <span class="dot"></span>
           </div>
           <div id="spin-label" class="small"></div>
         </div>
         <div class="fine">
-          <button id="rot-left" aria-label="Fein nach links drehen" title="Fein drehen (gedrückt halten)">↺</button>
-          <button id="rot-right" aria-label="Fein nach rechts drehen" title="Fein drehen (gedrückt halten)">↻</button>
+          <button id="rot-left" aria-label="Rotate left (fine)" title="Fine rotation (press and hold)">↺</button>
+          <button id="rot-right" aria-label="Rotate right (fine)" title="Fine rotation (press and hold)">↻</button>
         </div>
-        <div id="power" title="Drücken und ziehen, loslassen zum Stoßen">
+        <div id="power" title="Press and pull, release to shoot">
           <div class="fill"></div>
           <div class="last"></div>
-          <span class="label">Ziehen</span>
+          <span class="label">Pull</span>
         </div>
       </aside>
     </div>
@@ -67,24 +67,24 @@
     <dialog id="dlg-menu">
       <div class="dlg-head">
         <div class="tabs" role="tablist">
-          <button data-tab="game">Neues Spiel</button>
-          <button data-tab="results">Ergebnisse</button>
-          <button data-tab="settings">Einstellungen</button>
+          <button data-tab="game">New game</button>
+          <button data-tab="results">Results</button>
+          <button data-tab="settings">Settings</button>
         </div>
-        <button class="icon close" data-close aria-label="Schließen">✕</button>
+        <button class="icon close" data-close aria-label="Close">✕</button>
       </div>
 
       <section data-tab="game">
         <form id="form-new">
           <fieldset class="choices">
-            <label><input type="radio" name="mode" value="eight" /> <span><b>8-Ball</b><br /><small>2 Spieler an einem Gerät</small></span></label>
-            <label><input type="radio" name="mode" value="training" /> <span><b>Training</b><br /><small>Allein den Tisch abräumen</small></span></label>
+            <label><input type="radio" name="mode" value="eight" /> <span><b>8-Ball</b><br /><small>2 players on one device</small></span></label>
+            <label><input type="radio" name="mode" value="training" /> <span><b>Training</b><br /><small>Clear the table on your own</small></span></label>
           </fieldset>
-          <label class="field">Spieler 1 <input name="name1" maxlength="20" autocomplete="off" /></label>
-          <label class="field name2">Spieler 2 <input name="name2" maxlength="20" autocomplete="off" /></label>
+          <label class="field">Player 1 <input name="name1" maxlength="20" autocomplete="off" /></label>
+          <label class="field name2">Player 2 <input name="name2" maxlength="20" autocomplete="off" /></label>
           <div class="actions">
-            <button type="button" data-close>Weiterspielen</button>
-            <button type="submit" class="primary">Spiel starten</button>
+            <button type="button" data-close>Continue</button>
+            <button type="submit" class="primary">Start game</button>
           </div>
         </form>
       </section>
@@ -93,27 +93,27 @@
         <div id="stats"></div>
         <ul id="history"></ul>
         <div class="actions">
-          <button type="button" id="btn-clear" class="danger">Ergebnisse löschen</button>
+          <button type="button" id="btn-clear" class="danger">Delete results</button>
         </div>
       </section>
 
       <section data-tab="settings" hidden>
         <form id="form-settings">
           <fieldset>
-            <legend>Hilfslinie</legend>
-            <label><input type="radio" name="guide" value="full" /> Voll – kompletter Weg der Weißen und der getroffenen Kugel (mit aktueller Kraft)</label>
-            <label><input type="radio" name="guide" value="short" /> Kurz – Richtung bis zur ersten Kugel</label>
-            <label><input type="radio" name="guide" value="off" /> Aus</label>
+            <legend>Aiming guide</legend>
+            <label><input type="radio" name="guide" value="full" /> Full – complete path of the cue ball and the object ball (with the current power)</label>
+            <label><input type="radio" name="guide" value="short" /> Short – direction up to the first ball</label>
+            <label><input type="radio" name="guide" value="off" /> Off</label>
           </fieldset>
           <fieldset>
-            <legend>Spiel</legend>
-            <label><input type="checkbox" name="callEight" /> Tasche für die 8 muss angesagt werden</label>
-            <label><input type="checkbox" name="sound" /> Ton</label>
-            <label class="field">Tuchfarbe
+            <legend>Game</legend>
+            <label><input type="checkbox" name="callEight" /> Pocket for the 8 must be called</label>
+            <label><input type="checkbox" name="sound" /> Sound</label>
+            <label class="field">Cloth colour
               <select name="cloth">
-                <option value="green">Grün</option>
-                <option value="blue">Blau</option>
-                <option value="red">Rot</option>
+                <option value="green">Green</option>
+                <option value="blue">Blue</option>
+                <option value="red">Red</option>
               </select>
             </label>
           </fieldset>
@@ -124,48 +124,48 @@
     <!-- Help: version, repository, rules -->
     <dialog id="dlg-help">
       <div class="dlg-head">
-        <h2>Billard</h2>
-        <button class="icon close" data-close aria-label="Schließen">✕</button>
+        <h2>Billiards</h2>
+        <button class="icon close" data-close aria-label="Close">✕</button>
       </div>
       <div class="version-box">
         <div><strong id="app-version"></strong> <span id="app-build" class="muted small"></span></div>
         <div class="row">
           <span id="update-status" class="small"></span>
-          <button id="btn-update" type="button" class="small-btn">Nach Updates suchen</button>
+          <button id="btn-update" type="button" class="small-btn">Check for updates</button>
         </div>
-        <div class="small">Quellcode: <a id="repo-link" href="https://github.com/MartinThoma/billard-game" target="_blank" rel="noopener">github.com/MartinThoma/billard-game</a></div>
+        <div class="small">Source code: <a id="repo-link" href="https://github.com/MartinThoma/billard-game" target="_blank" rel="noopener">github.com/MartinThoma/billard-game</a></div>
       </div>
 
-      <h3>Spielregeln (8-Ball)</h3>
-      <p>Ein Spieler spielt die <b>Vollen</b> (1–7), der andere die <b>Halben</b> (9–15). Wer zuerst alle eigenen Kugeln und danach die schwarze <b>8</b> regelgerecht versenkt, gewinnt.</p>
+      <h3>Rules (8-ball)</h3>
+      <p>One player plays the <b>solids</b> (1–7), the other the <b>stripes</b> (9–15). The first player to pot all of their own balls and then the black <b>8</b> legally wins.</p>
       <ul>
-        <li><b>Anstoß:</b> Die Weiße liegt hinter der Kopflinie (erstes Viertel des Tisches) und darf dort verschoben werden. Fällt beim Anstoß eine Kugel, bleibt man am Tisch. Fällt die 8, wird sie wieder aufgesetzt.</li>
-        <li><b>Offener Tisch:</b> Nach dem Anstoß ist der Tisch offen. Die erste danach ohne Foul versenkte Kugel legt fest, wer Volle und wer Halbe spielt.</li>
-        <li><b>Am Tisch bleiben:</b> Wer eine eigene Kugel ohne Foul versenkt, spielt weiter. Sonst ist der Gegner dran.</li>
-        <li><b>Fouls</b> – der Gegner bekommt <i>Ball in der Hand</i> und darf die Weiße frei platzieren:
+        <li><b>Break:</b> The cue ball starts behind the head string (first quarter of the table) and can be moved there. If a ball drops on the break, the breaker continues. If the 8 drops, it is re-spotted.</li>
+        <li><b>Open table:</b> After the break the table is open. The first ball potted without a foul decides who plays solids and who plays stripes.</li>
+        <li><b>Staying at the table:</b> Pot one of your own balls without a foul and you keep shooting. Otherwise it is your opponent's turn.</li>
+        <li><b>Fouls</b> – your opponent gets <i>ball in hand</i> and may place the cue ball anywhere:
           <ul>
-            <li>die Weiße fällt in eine Tasche (nach einem Foul beim Anstoß nur hinter die Kopflinie),</li>
-            <li>keine Kugel wird getroffen,</li>
-            <li>zuerst wird eine gegnerische Kugel getroffen (bei offenem Tisch: die 8),</li>
-            <li>nach dem Kontakt fällt keine Kugel und keine Kugel berührt eine Bande.</li>
+            <li>the cue ball drops into a pocket (after a foul on the break: only behind the head string),</li>
+            <li>no ball is hit,</li>
+            <li>an opponent's ball is hit first (on an open table: the 8),</li>
+            <li>after contact no ball is potted and no ball touches a cushion.</li>
           </ul>
         </li>
-        <li><b>Die 8:</b> Erst wenn alle eigenen Kugeln versenkt sind, ist die 8 dran. Vor dem Stoß wird die Tasche angesagt (in den Einstellungen abschaltbar). Wer die 8 zu früh, in eine andere Tasche oder mit einem Foul versenkt, verliert.</li>
+        <li><b>The 8:</b> Only once all your own balls are potted is the 8 your target. Call the pocket before the shot (can be turned off in the settings). Potting the 8 too early, into another pocket or with a foul loses the game.</li>
       </ul>
-      <p class="muted small">Vereinfachungen gegenüber dem Turnierreglement: Nur die 8 wird angesagt, beim Anstoß gibt es keine Vier-Banden-Regel.</p>
+      <p class="muted small">Simplifications compared with tournament rules: only the 8 is called, and there is no four-cushion rule on the break.</p>
 
       <h3>Training</h3>
-      <p>Allein alle 15 Kugeln in möglichst wenigen Stößen versenken. Es gibt keine Fouls; fällt die Weiße, darf sie neu platziert werden.</p>
+      <p>Pot all 15 balls on your own in as few shots as possible. There are no fouls; if the cue ball drops, you may place it again.</p>
 
-      <h3>Bedienung</h3>
+      <h3>Controls</h3>
       <ul>
-        <li><b>Zielen:</b> Auf den Tisch tippen oder ziehen – der Queue zeigt von der Weißen in diese Richtung. Fein drehen mit ↺ ↻ (gedrückt halten), Mausrad oder Pfeiltasten ← →.</li>
-        <li><b>Stoßen:</b> Den Kraftbalken drücken und nach unten ziehen (Hochformat: nach rechts), loslassen stößt. Zurück zum Anfang ziehen bricht ab. Tastatur: ↑ ↓ für die Kraft, Leertaste zum Stoßen.</li>
-        <li><b>Effet:</b> Auf der kleinen Kugel weiter oben treffen gibt Nachläufer, weiter unten Rückläufer. Doppelklick setzt auf Mitte.</li>
-        <li><b>Ball in der Hand:</b> Die Weiße mit dem Finger oder der Maus verschieben.</li>
-        <li><b>Hilfslinie:</b> Die durchgezogene weiße Linie zeigt den Weg der Weißen bis zur ersten Kugel, der Kreis die Position beim Kontakt. Gelb: Weg der getroffenen Kugel. Gestrichelt: Weg der Weißen danach. Bei „Voll“ wird der Stoß mit der aktuellen Kraft und dem Effet vorausberechnet.</li>
+        <li><b>Aim:</b> Tap or drag on the table – the cue points from the cue ball in that direction. Fine-tune with ↺ ↻ (press and hold), the mouse wheel or the arrow keys ← →.</li>
+        <li><b>Shoot:</b> Press the power bar and pull down (portrait: to the right), release to shoot. Pull back to the start to cancel. Keyboard: ↑ ↓ for power, space to shoot.</li>
+        <li><b>Spin:</b> Hit the small ball higher up for follow, lower down for draw. Double-click resets to centre.</li>
+        <li><b>Ball in hand:</b> Drag the cue ball with your finger or the mouse.</li>
+        <li><b>Aiming guide:</b> The solid white line shows the path of the cue ball up to the first ball, the circle its position at contact. Yellow: path of the object ball. Dashed: path of the cue ball afterwards. With “Full” the shot is calculated in advance with the current power and spin.</li>
       </ul>
-      <p class="muted small">Ergebnisse und das laufende Spiel werden nur lokal auf diesem Gerät gespeichert. Das Spiel funktioniert komplett offline und aktualisiert sich automatisch, sobald eine neue Version verfügbar ist.</p>
+      <p class="muted small">Results and the current game are only stored locally on this device. The game works completely offline and updates itself as soon as a new version is available.</p>
     </dialog>
 
     <!-- Game over -->
@@ -174,8 +174,8 @@
       <p id="over-reason"></p>
       <p id="over-stats" class="muted small"></p>
       <div class="actions">
-        <button type="button" id="btn-over-menu">Ergebnisse</button>
-        <button type="button" id="btn-rematch" class="primary">Revanche</button>
+        <button type="button" id="btn-over-menu">Results</button>
+        <button type="button" id="btn-rematch" class="primary">Rematch</button>
       </div>
     </dialog>
 

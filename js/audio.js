@@ -3,7 +3,7 @@
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
 
   class Sound {
     constructor() {

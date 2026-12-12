@@ -3,18 +3,18 @@
  */
 (function (global) {
   'use strict';
-  const B = (global.Billard = global.Billard || {});
+  const B = (global.Billiards = global.Billiards || {});
   const P = B.physics;
 
-  const GROUP_NAMES = { solids: 'Volle', stripes: 'Halbe', eight: 'die 8', open: 'offen' };
+  const GROUP_NAMES = { solids: 'solids', stripes: 'stripes', eight: 'the 8', open: 'open' };
 
   function newGame(mode, names, breaker = 0) {
     const players =
       mode === 'training'
-        ? [{ name: names[0] || 'Spieler 1', group: null }]
+        ? [{ name: names[0] || 'Player 1', group: null }]
         : [
-            { name: names[0] || 'Spieler 1', group: null },
-            { name: names[1] || 'Spieler 2', group: null },
+            { name: names[0] || 'Player 1', group: null },
+            { name: names[1] || 'Player 2', group: null },
           ];
     return {
       mode, // 'eight' | 'training'
@@ -82,20 +82,20 @@
     game.kitchenOnly = false;
     game.foul = null;
     const n = sim.potted.filter((id) => id !== 0).length;
-    let msg = n ? `${n} ${n === 1 ? 'Kugel' : 'Kugeln'} versenkt.` : '';
+    let msg = n ? `${n} ${n === 1 ? 'ball' : 'balls'} potted.` : '';
     if (sim.potted.includes(0)) {
       placeCueBall(game);
       game.ballInHand = true;
-      msg = (msg + ' Weiße versenkt – du darfst sie neu platzieren.').trim();
+      msg = (msg + ' Cue ball potted – place it anywhere.').trim();
     }
     const left = game.balls.filter((b) => b.on && b.id !== 0).length;
     if (left === 0) {
       game.over = true;
       game.winner = 0;
-      game.reason = `Tisch in ${game.shots[0]} Stößen abgeräumt!`;
+      game.reason = `Table cleared in ${game.shots[0]} shots!`;
       msg = game.reason;
     }
-    game.message = msg || `Stoß ${game.shots[0]}: noch ${left} Kugeln.`;
+    game.message = msg || `Shot ${game.shots[0]}: ${left} balls left.`;
     return { gameOver: game.over };
   }
 
@@ -113,17 +113,17 @@
 
     // ---- fouls ----
     let foul = null;
-    if (cueIn) foul = 'Weiße versenkt';
-    else if (sim.firstHit === null) foul = 'Keine Kugel getroffen';
+    if (cueIn) foul = 'cue ball potted';
+    else if (sim.firstHit === null) foul = 'no ball hit';
     else if (!wasBreak) {
       const fg = P.groupOf(sim.firstHit);
-      if (pre.target === 'open' && fg === 'eight') foul = 'Bei offenem Tisch die 8 zuerst getroffen';
-      else if (pre.target === 'eight' && fg !== 'eight') foul = 'Nicht die 8 zuerst getroffen';
+      if (pre.target === 'open' && fg === 'eight') foul = 'hit the 8 first on an open table';
+      else if (pre.target === 'eight' && fg !== 'eight') foul = 'did not hit the 8 first';
       else if ((pre.target === 'solids' || pre.target === 'stripes') && fg !== pre.target)
-        foul = `Falsche Kugel zuerst getroffen (${fg === 'eight' ? 'die 8' : GROUP_NAMES[fg]})`;
+        foul = `hit the wrong ball first (${GROUP_NAMES[fg]})`;
     }
     if (!foul && !wasBreak && potted.length === 0 && !sim.cushionAfterContact)
-      foul = 'Nach dem Kontakt keine Bande berührt';
+      foul = 'no cushion touched after contact';
 
     game.isBreak = false;
     const called = game.calledPocket;
@@ -135,19 +135,19 @@
     if (eightIn) {
       if (wasBreak) {
         respotEight(game);
-        msgs.push('Die 8 fiel beim Anstoß und wird wieder aufgesetzt.');
+        msgs.push('The 8 dropped on the break and is re-spotted.');
       } else {
         const pocket = pocketOf(sim, 8);
         const calledOk = !settings.callEight || called === pocket;
         game.over = true;
         if (pre.target === 'eight' && !foul && calledOk) {
           game.winner = meIdx;
-          game.reason = `${me.name} versenkt die 8 und gewinnt!`;
+          game.reason = `${me.name} pots the 8 and wins!`;
         } else {
           game.winner = oppIdx;
-          if (foul) game.reason = `${me.name} versenkt die 8 mit Foul (${foul}).`;
-          else if (pre.target !== 'eight') game.reason = `${me.name} versenkt die 8 zu früh.`;
-          else game.reason = `${me.name} versenkt die 8 in der falschen Tasche.`;
+          if (foul) game.reason = `${me.name} pots the 8 with a foul (${foul}).`;
+          else if (pre.target !== 'eight') game.reason = `${me.name} pots the 8 too early.`;
+          else game.reason = `${me.name} pots the 8 in the wrong pocket.`;
         }
         game.message = game.reason;
         game.ballInHand = false;
@@ -159,7 +159,7 @@
     if (!wasBreak && pre.target === 'open' && !foul && objPotted.length) {
       me.group = P.groupOf(objPotted[0]);
       opp.group = me.group === 'solids' ? 'stripes' : 'solids';
-      msgs.push(`${me.name} spielt die ${GROUP_NAMES[me.group]}, ${opp.name} die ${GROUP_NAMES[opp.group]}.`);
+      msgs.push(`${me.name} plays the ${GROUP_NAMES[me.group]}, ${opp.name} the ${GROUP_NAMES[opp.group]}.`);
     }
 
     // ---- does the player continue? ----
@@ -175,13 +175,13 @@
 
     if (foul) {
       game.current = oppIdx;
-      msgs.unshift(`Foul: ${foul}.`);
-      msgs.push(`${opp.name} hat Ball in der Hand${game.kitchenOnly ? ' (hinter der Kopflinie)' : ''}.`);
+      msgs.unshift(`Foul: ${foul[0].toUpperCase() + foul.slice(1)}.`);
+      msgs.push(`${opp.name} has ball in hand${game.kitchenOnly ? ' (behind the head string)' : ''}.`);
     } else if (cont) {
-      if (objPotted.length) msgs.push(`${me.name} hat versenkt und bleibt am Tisch.`);
+      if (objPotted.length) msgs.push(`${me.name} potted and stays at the table.`);
     } else {
       game.current = oppIdx;
-      msgs.push(`${opp.name} ist am Zug.`);
+      msgs.push(`${opp.name}'s turn.`);
     }
     game.message = msgs.join(' ');
     return { gameOver: false, foul };

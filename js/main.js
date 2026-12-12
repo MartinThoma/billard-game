@@ -3,7 +3,7 @@
  */
 (function (global) {
   'use strict';
-  const B = global.Billard;
+  const B = global.Billiards;
   const P = B.physics;
   const Rules = B.rules;
   const store = B.store;
@@ -90,7 +90,7 @@
   function shoot(power) {
     if (!game || game.over || phase !== 'aim') return;
     if (needCall() && game.calledPocket === null) {
-      toast('Sag zuerst die Tasche für die 8 an: tippe auf eine der Markierungen an den Taschen.');
+      toast('Call the pocket for the 8 first: tap one of the markers next to the pockets.');
       return;
     }
     sound.unlock();
@@ -291,7 +291,7 @@
     powerFill.style.background = `hsl(${Math.round(135 - 135 * p)}, 62%, 44%)`;
     powerLast.style[horiz ? 'left' : 'top'] = (aim.power * 100).toFixed(1) + '%';
     powerLast.style[horiz ? 'top' : 'left'] = '';
-    powerLabel.textContent = charging ? `${Math.round(p * 100)} %` : 'Ziehen';
+    powerLabel.textContent = charging ? `${Math.round(p * 100)} %` : 'Pull';
     powerBar.classList.toggle('active', !!charging);
   }
 
@@ -299,7 +299,7 @@
     sound.unlock();
     if (!canInteract()) return;
     if (needCall() && game.calledPocket === null) {
-      toast('Sag zuerst die Tasche für die 8 an: tippe auf eine der Markierungen an den Taschen.');
+      toast('Call the pocket for the 8 first: tap one of the markers next to the pockets.');
       return;
     }
     powerBar.setPointerCapture(e.pointerId);
@@ -348,7 +348,7 @@
   function updateSpinUI() {
     spinDot.style.top = 50 - aim.spin * 37.5 + '%';
     const s = aim.spin;
-    spinLabel.textContent = s === 0 ? 'Mitte' : s > 0 ? `Nachläufer ${Math.round(s * 100)} %` : `Rückläufer ${Math.round(-s * 100)} %`;
+    spinLabel.textContent = s === 0 ? 'Centre' : s > 0 ? `Follow ${Math.round(s * 100)} %` : `Draw ${Math.round(-s * 100)} %`;
   }
 
   spinEl.addEventListener('pointerdown', (e) => {
@@ -439,9 +439,9 @@
 
   function targetText(idx) {
     const t = Rules.targetOf(game, idx);
-    if (t === 'open') return 'Tisch offen';
-    if (t === 'eight') return 'spielt die 8';
-    return `spielt ${Rules.GROUP_NAMES[t]}`;
+    if (t === 'open') return 'Open table';
+    if (t === 'eight') return 'plays the 8';
+    return `plays ${Rules.GROUP_NAMES[t]}`;
   }
 
   function updateHud() {
@@ -458,11 +458,11 @@
         if (i === 0) {
           nameEl.textContent = game.players[0].name;
           const left = game.balls.filter((b) => b.on && b.id !== 0).length;
-          infoEl.textContent = `Stöße: ${game.shots[0]} · noch ${left}`;
+          infoEl.textContent = `Shots: ${game.shots[0]} · ${left} left`;
         } else {
           const best = store.stats().bestTraining;
-          nameEl.textContent = 'Rekord';
-          infoEl.textContent = best ? `${best.shots[0]} Stöße (${best.players[0]})` : 'noch keiner';
+          nameEl.textContent = 'Record';
+          infoEl.textContent = best ? `${best.shots[0]} shots (${best.players[0]})` : 'none yet';
         }
         panel.classList.toggle('active', i === 0);
         continue;
@@ -481,16 +481,16 @@
     const me = game.players[game.current];
     if (game.over) status = game.reason;
     else if (phase === 'rolling') status = '…';
-    else if (training) status = game.ballInHand ? 'Ball in der Hand: Weiße verschieben' : 'Training – räume den Tisch ab';
+    else if (training) status = game.ballInHand ? 'Ball in hand: move the cue ball' : 'Training – clear the table';
     else {
-      status = `${me.name} ist am Zug`;
-      if (game.isBreak) status += ' – Anstoß';
+      status = `${me.name}'s turn`;
+      if (game.isBreak) status += ' – break';
       else {
         const t = Rules.targetOf(game);
-        if (t === 'eight') status += needCall() ? ' – die 8: Tasche ansagen' : ' – die 8';
-        else if (t === 'open') status += ' – Tisch offen';
+        if (t === 'eight') status += needCall() ? ' – the 8: call the pocket' : ' – the 8';
+        else if (t === 'open') status += ' – open table';
       }
-      if (game.ballInHand) status += game.kitchenOnly ? ' · Weiße hinter der Linie platzieren' : ' · Ball in der Hand';
+      if (game.ballInHand) status += game.kitchenOnly ? ' · place the cue ball behind the line' : ' · ball in hand';
     }
     $('#status').textContent = status;
     $('#message').textContent = phase === 'rolling' ? '' : game.message || '';
@@ -548,9 +548,9 @@
     e.preventDefault();
     const f = e.target.elements;
     const running = game && !game.over && game.shots.some((n) => n > 0);
-    if (running && !confirm('Das laufende Spiel wird abgebrochen. Neues Spiel starten?')) return;
+    if (running && !confirm('This ends the current game. Start a new game?')) return;
     settings.mode = f.mode.value;
-    settings.names = [f.name1.value.trim() || 'Spieler 1', f.name2.value.trim() || 'Spieler 2'];
+    settings.names = [f.name1.value.trim() || 'Player 1', f.name2.value.trim() || 'Player 2'];
     store.saveSettings(settings);
     startGame(settings.mode, settings.names, 0);
     dlgMenu.close();
@@ -573,8 +573,8 @@
 
   function formatDate(iso) {
     const d = new Date(iso);
-    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }) +
-      ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
+      ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   }
 
   function formatDuration(sec) {
@@ -589,7 +589,7 @@
     statsEl.replaceChildren();
     if (table.length) {
       const t = document.createElement('table');
-      t.innerHTML = '<thead><tr><th>Spieler</th><th>Spiele</th><th>Siege</th><th>Quote</th></tr></thead>';
+      t.innerHTML = '<thead><tr><th>Player</th><th>Games</th><th>Wins</th><th>Win rate</th></tr></thead>';
       const tb = document.createElement('tbody');
       for (const p of table) {
         const tr = document.createElement('tr');
@@ -605,7 +605,7 @@
     }
     if (bestTraining) {
       const p = document.createElement('p');
-      p.textContent = `Trainingsrekord: ${bestTraining.shots[0]} Stöße (${bestTraining.players[0]}, ${formatDate(bestTraining.date)})`;
+      p.textContent = `Training record: ${bestTraining.shots[0]} shots (${bestTraining.players[0]}, ${formatDate(bestTraining.date)})`;
       statsEl.appendChild(p);
     }
     const list = $('#history');
@@ -613,7 +613,7 @@
     if (!history.length) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = 'Noch keine abgeschlossenen Spiele.';
+      li.textContent = 'No finished games yet.';
       list.appendChild(li);
     }
     for (const r of history.slice(0, 50)) {
@@ -621,8 +621,8 @@
       const head = document.createElement('div');
       const title =
         r.mode === 'training'
-          ? `Training: ${r.players[0]} – ${r.shots[0]} Stöße`
-          : `${r.players[r.winner]} schlägt ${r.players[1 - r.winner]}`;
+          ? `Training: ${r.players[0]} – ${r.shots[0]} shots`
+          : `${r.players[r.winner]} beats ${r.players[1 - r.winner]}`;
       head.innerHTML = '<strong></strong> <span class="muted"></span>';
       head.querySelector('strong').textContent = title;
       head.querySelector('.muted').textContent = `${formatDate(r.date)} · ${formatDuration(r.duration)}`;
@@ -636,7 +636,7 @@
   }
 
   $('#btn-clear').addEventListener('click', () => {
-    if (confirm('Alle gespeicherten Ergebnisse löschen?')) {
+    if (confirm('Delete all saved results?')) {
       store.clearHistory();
       renderResults();
       updateHud();
@@ -646,12 +646,12 @@
   function showGameOver() {
     if (!game || !game.over) return;
     const training = game.mode === 'training';
-    $('#over-title').textContent = training ? 'Geschafft!' : `${game.players[game.winner].name} gewinnt!`;
+    $('#over-title').textContent = training ? 'Well done!' : `${game.players[game.winner].name} wins!`;
     $('#over-reason').textContent = game.reason;
     $('#over-stats').textContent = training
-      ? `Spielzeit: ${formatDuration(Math.round((Date.now() - game.startedAt) / 1000))}`
-      : game.players.map((p, i) => `${p.name}: ${game.shots[i]} Stöße`).join(' · ');
-    $('#btn-rematch').textContent = training ? 'Nochmal' : 'Revanche';
+      ? `Time: ${formatDuration(Math.round((Date.now() - game.startedAt) / 1000))}`
+      : game.players.map((p, i) => `${p.name}: ${game.shots[i]} shots`).join(' · ');
+    $('#btn-rematch').textContent = training ? 'Play again' : 'Rematch';
     openDialog(dlgOver);
   }
 
@@ -666,8 +666,8 @@
 
   function renderVersion() {
     const dev = B.updater.isDev;
-    $('#app-version').textContent = dev ? 'Entwicklungsversion (nicht gebaut)' : `Version ${info.version}`;
-    $('#app-build').textContent = dev ? '' : `Build ${info.build} vom ${info.date}`;
+    $('#app-version').textContent = dev ? 'Development version (not built)' : `Version ${info.version}`;
+    $('#app-build').textContent = dev ? '' : `build ${info.build} from ${info.date}`;
     const repo = $('#repo-link');
     repo.href = info.repo;
     repo.textContent = info.repo.replace(/^https?:\/\//, '');
@@ -677,14 +677,14 @@
   function renderUpdateStatus(st) {
     const map = {
       idle: '',
-      checking: 'Suche nach Updates …',
-      current: 'Aktuell · offline verfügbar',
-      offline: 'Offline · gespeicherte Version wird genutzt',
-      updating: 'Neue Version wird geladen …',
-      ready: 'Neue Version installiert – wird neu geladen …',
-      error: 'Update fehlgeschlagen – wird später erneut versucht',
-      dev: 'Entwicklungsmodus: kein Offline-Cache',
-      unsupported: 'Dieser Browser unterstützt keinen Offline-Modus',
+      checking: 'Checking for updates …',
+      current: 'Up to date · available offline',
+      offline: 'Offline · using the saved version',
+      updating: 'Downloading new version …',
+      ready: 'New version installed – reloading …',
+      error: 'Update failed – will retry later',
+      dev: 'Development mode: no offline cache',
+      unsupported: 'This browser does not support offline mode',
     };
     const el = $('#update-status');
     if (el) el.textContent = map[st.status] || '';
@@ -711,7 +711,7 @@
   function reloadForUpdate() {
     pendingReload = false;
     saveGame();
-    toast('Neue Version wird geladen …', 2000);
+    toast('Loading new version …', 2000);
     setTimeout(() => global.location.reload(), 600);
   }
 

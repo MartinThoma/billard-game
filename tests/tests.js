@@ -1,7 +1,7 @@
 /* Physics and rules tests. Run with `node tests/run-node.js` or open tests/index.html. */
 (function (global) {
   'use strict';
-  const B = global.Billard;
+  const B = global.Billiards;
   const P = B.physics;
   const Rules = B.rules;
   const tests = [];
